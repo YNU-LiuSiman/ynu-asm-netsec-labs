@@ -18,8 +18,8 @@
 ### 进度总览
 
 - [x] 工作区初始化（目录、git、AGENT.md、docs、tmp、script）
-- [ ] 读文档补全任务理解（实验手册 Task 1 ~ Task 3）
-- [ ] 实验 Task 1：编写/编译/链接/运行 hello.s，提取机器码
+- [x] 读文档补全任务理解（实验手册 Task 1 ~ Task 3）
+- [x] 实验 Task 1：编写/编译/链接/运行 hello.s，提取机器码（7 张截图，见 `docs/02`）
 - [ ] 实验 Task 2.a：理解并调试 mysh64.s，获取 /bin/sh 地址
 - [ ] 实验 Task 2.b：消除 mysh64.s 中的全部 0 字节
 - [ ] 实验 Task 2.c：运行 `/bin/bash -c "echo hello; ls -la"`（无 0 字节）
@@ -27,8 +27,9 @@
 - [ ] 实验 Task 3.a：方法二（push/rsp）实现同一个复杂命令
 - [ ] 实验 Task 3.b：两种方法对比
 - [x] 截图方案验证（VM 内 `gnome-screenshot` + `xdotool` 真键盘输入，见 `docs/05-截图与文档方案.md`）
-- [ ] 截图与素材归档（`screenshots/`）
-- [ ] 生成 Word 报告 `Shellcode开发实验_实验报告.docx`（`python-docx`，截图嵌入正文）
+- [x] 截图与素材归档（Task 1 共 7 张，`screenshots/task1/`）
+- [x] Word 报告骨架 + Task 1 章节（`输出/Shellcode开发实验_实验报告.docx`，脚本 `script/build_doc.py`）
+- [ ] 生成 Word 剩余章节（Task 2 / Task 3 / 分析 / 结论）
 - [ ] 自检 + 交付
 
 ---

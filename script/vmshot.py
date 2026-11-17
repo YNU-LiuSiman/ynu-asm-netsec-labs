@@ -92,6 +92,13 @@ class Lab:
     def key(self, keys):
         self.env("xdotool key --clearmodifiers %s" % keys)
 
+    def zoom(self, steps):
+        """steps>0 缩小字号（每步多显示若干行），steps<0 放大字号。"""
+        combo = "ctrl+minus" if steps > 0 else "ctrl+plus"
+        for _ in range(abs(steps)):
+            self.key(combo)
+            time.sleep(0.15)
+
     def run(self, cmd, settle=0.9, delay=20):
         """像人一样把命令敲进终端并回车，等画面渲染完成。"""
         self.type_text(cmd, delay=delay)
@@ -110,6 +117,7 @@ class Lab:
         if not name.endswith(".png"):
             name += ".png"
         local = os.path.join(self.png_dir, name)
+        os.makedirs(os.path.dirname(local), exist_ok=True)
         self.s.get(remote, local)
         self.vmsh("rm -f %s" % remote)
         return local
