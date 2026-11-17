@@ -30,7 +30,7 @@ from docx.text.paragraph import Paragraph
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(_HERE)
 TPL = os.path.join(_ROOT, "task", "顺便完成网络攻防的作业", "实验报告模板.docx")
-OUT = os.path.join(_ROOT, "task", "顺便完成网络攻防的作业", "02+1+20241120161.docx")
+OUT = os.path.join(_ROOT, "task", "顺便完成网络攻防的作业", "02+30+20241120161.docx")
 SHOT = os.path.join(_ROOT, "screenshots", "netsec1")
 
 CN_FONT = "宋体"
@@ -169,7 +169,7 @@ def fill_number_box(doc):
             continue
         joined = "".join(t.text or "" for t in texts)
         if "序号" in joined:
-            texts[0].text = "序号：1"
+            texts[0].text = "序号：30"
             for t in texts[1:]:
                 t.text = ""
             return
@@ -177,7 +177,7 @@ def fill_number_box(doc):
 
 def fill_register_table(doc):
     tb = doc.tables[1]
-    pairs = {"姓名": "廖川缘", "学号": "20241120161", "专业": None, "序号": "1"}
+    pairs = {"姓名": "廖川缘", "学号": "20241120161", "专业": None, "序号": "30"}
     for row in tb.rows:
         cells = row.cells
         for i, cell in enumerate(cells):
