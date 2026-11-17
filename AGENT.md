@@ -20,17 +20,18 @@
 - [x] 工作区初始化（目录、git、AGENT.md、docs、tmp、script）
 - [x] 读文档补全任务理解（实验手册 Task 1 ~ Task 3）
 - [x] 实验 Task 1：编写/编译/链接/运行 hello.s，提取机器码（7 张截图，见 `docs/02`）
-- [ ] 实验 Task 2.a：理解并调试 mysh64.s，获取 /bin/sh 地址
-- [ ] 实验 Task 2.b：消除 mysh64.s 中的全部 0 字节
-- [ ] 实验 Task 2.c：运行 `/bin/bash -c "echo hello; ls -la"`（无 0 字节）
-- [ ] 实验 Task 2.d：构造环境变量数组 myenv64.s（aaa/bbb/ccc）
-- [ ] 实验 Task 3.a：方法二（push/rsp）实现同一个复杂命令
-- [ ] 实验 Task 3.b：两种方法对比
+- [x] 实验 Task 2.a：理解并调试 mysh64.s，获取 /bin/sh 地址（gdb 截图 2 张）
+- [x] 实验 Task 2.b：消除 mysh64.s 中的全部 0 字节（64B/12 个零 → 60B/0 个零）
+- [x] 实验 Task 2.c：运行 `/bin/bash -c "echo hello; ls -la"`（125 B，0 个零字节）
+- [x] 实验 Task 2.d：构造环境变量数组 myenv64.s（174 B，输出 aaa/bbb/ccc）
+- [x] 实验 Task 3.a：方法二（push/rsp）实现同一个复杂命令（89 B，0 个零字节）
+- [x] 实验 Task 3.b：两种方法对比
 - [x] 截图方案验证（VM 内 `gnome-screenshot` + `xdotool` 真键盘输入，见 `docs/05-截图与文档方案.md`）
-- [x] 截图与素材归档（Task 1 共 7 张，`screenshots/task1/`）
-- [x] Word 报告骨架 + Task 1 章节（`输出/Shellcode开发实验_实验报告.docx`，脚本 `script/build_doc.py`）
-- [ ] 生成 Word 剩余章节（Task 2 / Task 3 / 分析 / 结论）
-- [ ] 自检 + 交付
+- [x] 截图与素材归档（Task 1 共 7 张、Task 2 共 11 张、Task 3 共 2 张）
+- [x] Word 报告骨架 + Task 1 章节
+- [x] 生成 Word 全部章节（Task 2 / Task 3 / 分析 / 结论 / 附录 A–F）
+- [x] 自检：LibreOffice 渲染 29 页逐页核对（无溢出、无标记残留、表格不折行）
+- [ ] 交付：等待用户确认
 
 ---
 
@@ -105,3 +106,4 @@
 |------|------|
 | 2026-09-19 | 初始化工作区：建立目录结构、git 仓库、AGENT.md、docs 文档、tmp/script/screenshots/assets 目录、.gitignore |
 | 2026-11-17 | 交付物由 PPT 改为 **Word 文档**；新增 `docs/05-截图与文档方案.md`、`script/vmshot.py`（VM 内真实截图已实测通过，VM 内已安装 `xdotool`）；`seed_sh.py` 依赖搜索路径改为工作区 `tmp/pylibs` 优先 |
+| 2026-11-17 | 完成 Task 1/2/3 全部实验；新增 `script/sources/` 四个自写 shellcode 源码、`script/run_task1~3.py`；Word 报告 29 页全部完成（含分析、结论、附录）；`build_doc.py` 为唯一排版入口 |

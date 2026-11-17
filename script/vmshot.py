@@ -49,12 +49,19 @@ ENV = "DISPLAY=%s XAUTHORITY=%s" % (DISPLAY, XAUTH)
 
 
 class Lab:
+    # 终端可视行数（实测，1462x809 最大化窗口）：默认 21 行 x 77 列，
+    # 每缩小一档字号 +4~5 行。截图前务必确认「命令行 + 输出行数 + 提示符」
+    # 不超过当前可视行数，否则命令行会被顶出画面。
+    ROWS = {0: 21, 1: 25, 2: 30, 3: 35}
+
     def __init__(self, fresh=True, maximize=True, zoom_out=0):
         self.s = SSH()
         self.png_dir = os.path.join(_ROOT, "screenshots")
         os.makedirs(self.png_dir, exist_ok=True)
+        self._zoom = 0
         if fresh:
             self.open_terminal(maximize=maximize, zoom_out=zoom_out)
+            self._zoom = zoom_out
 
     # ---------------- 基础执行 ----------------
     def vmsh(self, cmd, timeout=120):
@@ -98,6 +105,18 @@ class Lab:
         for _ in range(abs(steps)):
             self.key(combo)
             time.sleep(0.15)
+        self._zoom += steps
+
+    def zoom_to(self, level):
+        """设置绝对字号档位：0=默认(21 行)、1=25 行、2=30 行、3=35 行。"""
+        level = max(0, min(3, level))
+        if level != self._zoom:
+            self.zoom(level - self._zoom)
+            time.sleep(0.4)
+        return self.ROWS[level]
+
+    def rows(self):
+        return self.ROWS[self._zoom]
 
     def run(self, cmd, settle=0.9, delay=20):
         """像人一样把命令敲进终端并回车，等画面渲染完成。"""

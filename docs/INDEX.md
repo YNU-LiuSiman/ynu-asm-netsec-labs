@@ -22,11 +22,11 @@
 
 ## 当前状态
 
-> 2026-11-17：交付物确定为 Word 文档（不再做 PPT）。截图方案已实测跑通
-> （VM 内 `gnome-screenshot` 抓 :0，`xdotool` 真键盘输入，`script/vmshot.py` 封装）。
-> **Task 1（编写汇编代码）已完成**：7 张真实截图在 `screenshots/task1/`，
-> 报告骨架与 Task 1 章节已生成到 `输出/Shellcode开发实验_实验报告.docx`。
-> 下一步：Task 2（方法一）～ Task 3（方法二），等用户指令。
+> 2026-11-17：**全部实验（Task 1 / 2.a–2.d / 3.a / 3.b）已完成**，
+> 共 20 张真实终端截图（`screenshots/task1`、`task2`、`task3`）。
+> Word 报告已生成：`输出/Shellcode开发实验_实验报告.docx`，共 29 页
+> （含实验分析、结论、附录 A–F），已用 LibreOffice 渲染逐页核对。
+> 剩余：等待用户确认交付。
 
 ## 变更记录
 
