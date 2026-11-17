@@ -1,0 +1,42 @@
+# .gitignore —— 本工作区忽略规则
+#
+# 说明：本仓库用于存放“SEED Shellcode 开发实验”的文档、脚本与最终交付物。
+# 原则：不提交敏感信息、不提交临时文件、不提交大体积二进制。
+
+# ---------- 敏感信息（密码/密钥/凭据） ----------
+docs/local/
+*.pem
+*.key
+*.ppk
+secrets.md
+password*.md
+credentials*.md
+
+# ---------- 临时文件 ----------
+tmp/
+*.tmp
+*.log
+~$*
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- 实验产物（可重新生成） ----------
+*.o
+*.obj
+*.elf
+*.out
+a.out
+build/
+dist/
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# ---------- 编辑器 ----------
+.vscode/
+.idea/
+*.swp
