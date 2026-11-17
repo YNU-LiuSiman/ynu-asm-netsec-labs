@@ -11,9 +11,16 @@ import os
 import sys
 import time
 
-LIBS = os.path.join(os.environ.get("TEMP", ""), "pylibs2")
-if os.path.isdir(LIBS):
-    sys.path.insert(0, LIBS)
+# 依赖 search path：优先工作区 tmp/pylibs（长期保留），其次会话临时目录 pylibs2
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_ROOT = os.path.dirname(_HERE)
+_CANDIDATES = [
+    os.path.join(_ROOT, "tmp", "pylibs"),
+    os.path.join(os.environ.get("TEMP", ""), "pylibs2"),
+]
+for _p in _CANDIDATES:
+    if os.path.isdir(_p) and _p not in sys.path:
+        sys.path.insert(0, _p)
 import paramiko  # noqa: E402
 
 HOST = os.environ.get("SEED_HOST", "127.0.0.1")
