@@ -12,7 +12,7 @@
 | 实验二 跨站脚本 XSS | Web_XSS_Elgg | `实验2/02+30+20241120161.docx` | 13 | `screenshots/netsec2` 10 张 |
 | 实验三 SQL 注入 | Web_SQL_Injection | `实验3/02+30+20241120161.docx` | 14 | `screenshots/netsec3` 9 张 |
 | 实验四 防火墙 | Firewall | `实验4/02+30+20241120161.docx` | 17 | `screenshots/netsec4` 10 张 |
-| 实验五 VPN 隧道 | VPN_Tunnel | `实验5/02+30+20241120161.docx` | 11 | `screenshots/netsec5` 4 张 |
+| 实验五 VPN 隧道 | VPN_Tunnel | `实验5/02+30+20241120161.docx` | 20 | `screenshots/netsec5` 17 张 |
 
 ## 实验二（XSS，Elgg）
 
@@ -46,16 +46,30 @@
 - Task 5：`statistic nth` + DNAT 做 UDP 负载均衡（三台后端都收到包，分布 5/2/1 不够均匀，
   原因是 UDP 无连接与接收端缓冲，已在报告中说明）
 
-## 实验五（VPN 隧道）
+## 实验五（VPN 隧道）—— Task 1~9 全部完成
 
 - 环境：`client-10.9.0.5` + `server-router` + 内网 `host-192.168.60.5/6`，容器映射 `/dev/net/tun`
 - Task 1：连通性验证（客户端可 ping 服务器、不可 ping 内网；服务器可 ping 内网）
-- Task 2.a/b：`tun.py` 创建 tun0；改为 `liao%d` 得 liao0，并配置 192.168.53.1/24 与路由
-- Task 2.c/d：`tun_read.py` 解析读到的 IP 包源/目的地址；`tun_write.py` 向 TUN 写入构造的 ICMP 包
-- Task 3/4/5：自写 `vpnclient.py` / `vpnserver.py` 实现 IP-in-UDP 隧道，
-  客户端 ping 192.168.60.5 成功（0% 丢包，RTT <1ms），双向流量打通
-- 未完成：Task 6（隧道中断）、Task 7（主机 V 路由）、Task 8（站点间 VPN）、Task 9（TAP），
-  已在报告“存在的问题”中说明
+- Task 2.a/b：`tun.py` 创建 tun0；改为 `liao%d` 得 liao0，配置 192.168.53.1/24 与路由
+- Task 2.c/d：`tun_read.py` 解析读到的 IP 包源/目的地址；`tun_write.py` 写入构造的 ICMP 包
+- Task 3/4/5：自写 `vpn_tunnel.py` 实现 IP-in-UDP 隧道，客户端 ping 192.168.60.5 成功（0% 丢包）
+- Task 6 隧道中断：
+  - 真实 telnet 会话：断隧道后输入**无回显**（截图 07/08 与 06 字节数完全相同）
+  - TCP 长连接对照：中断期间 `sendall` 仍成功（进内核缓冲），恢复后服务端**一次收到 PKT-6/7/8**，
+    连接全程未断（`client closed` 为客户端主动关闭）
+  - 结论：TCP 连接不因隧道中断而断开，恢复后靠重传补发积压数据
+- Task 7 主机 V 路由：
+  - 有默认路由 → ping 通；删默认路由且无具体路由 → **100% 丢包**（回程无路）
+  - 加 `192.168.53.0/24 via 192.168.60.11` → 恢复 0% 丢包
+- Task 8 站点间 VPN（`docker-compose2.yml`）：
+  - 站点 A 192.168.50.0/24（网关 10.9.0.12）、站点 B 192.168.60.0/24（网关 10.9.0.11）
+  - baseline 100% 丢包 → 建隧道后**双向 0% 丢包**
+  - 抓包证据：公网只有 `10.9.0.12.9090 > 10.9.0.11.9090: UDP, length 84`，
+    隧道内层是 `192.168.50.5 -> 192.168.60.5`
+- Task 9 TAP：
+  - `tap.py` 用 `IFF_TAP` 读到完整以太网帧（`Ether / ARP who has 1.2.3.4 says 192.168.53.1`）
+  - 伪造 ARP 回复后，`arping 1.2.3.4`（该地址不存在）收到 2 个应答，
+    `2 packets transmitted, 2 packets received, 0% unanswered`
 
 ## 工程与脚本
 
