@@ -30,7 +30,7 @@ from docx.text.paragraph import Paragraph
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(_HERE)
 TPL = os.path.join(_ROOT, "task", "顺便完成网络攻防的作业", "实验报告模板.docx")
-OUT = os.path.join(_ROOT, "task", "顺便完成网络攻防的作业", "02+30+20241120161.docx")
+OUT = os.path.join(_ROOT, "task", "顺便完成网络攻防的作业", "实验1", "02+30+20241120161.docx")
 SHOT = os.path.join(_ROOT, "screenshots", "netsec1")
 
 CN_FONT = "宋体"
@@ -554,6 +554,7 @@ def trim_other_experiments(doc):
 
 
 def main():
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
     doc = Document(TPL)
     fill_cover(doc)
     fill_register_table(doc)
