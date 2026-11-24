@@ -22,6 +22,13 @@ THEORY = [
     "用户提交的 <script> 就会被当作代码执行。为防御 XSS，框架通常会对输出做 HTML 编码"
     "（Elgg 使用 htmlawed 过滤），并把会话 Cookie 设为 HttpOnly 使脚本读不到；"
     "本实验为了演示攻击，故意注释掉了 Elgg 的相关防护。",
+    "Elgg 本身具备两层 XSS 防护，本实验为了能够攻击成功而把它们关掉了："
+    "一是 HTMLawed 安全插件，它在 engine/lib/input.php 的 filter_tags() 里被调用，"
+    "负责校验用户输入并剔除危险内容；二是 PHP 内置的 htmlspecialchars()，"
+    "在 views/default/output/ 下的 dropdown.php、text.php、url.php 中把 < > 等特殊字符"
+    "转义成 &lt; &gt;。实验镜像里 filter_tags() 的插件调用被注释掉、htmlspecialchars() 也被注释，"
+    "因此用户提交的 <script> 会原样输出到页面并被浏览器执行——这正是任务 1~6 能够成功的前提。"
+    "这也说明输出编码是防御存储型 XSS 的第一道、也是最基本的一道防线。",
     "XSS 蠕虫（如 2005 年的 Samy）是 XSS 的进阶形式：恶意脚本不仅窃取信息，还会把自身复制到"
     "受害者的个人资料中，并利用受害者身份自动执行「加好友」「改资料」等操作，从而实现自我传播。"
     "这类请求需要携带站点的 CSRF 令牌（Elgg 中的 __elgg_ts 与 __elgg_token），"
@@ -142,6 +149,68 @@ TASKS = [
         figs=[("09-charlie-edit-worm.png", "图 5  charlie 的 About me 中已被写入蠕虫代码"),
               ("08-worm-charlie-profile.png", "图 6  被感染的 charlie 资料页")],
     ),
+    dict(
+        title="任务 7：使用 CSP 防御 XSS 攻击",
+        cmd=[
+            "# 三个站点：32a 无 CSP、32b 在 Apache 里设 CSP、32c 在 PHP 里设 CSP",
+            "curl -sS -D- -o /dev/null http://www.example32b.com | grep -i content-security-policy",
+            "curl -sS -D- -o /dev/null http://www.example32c.com | grep -i content-security-policy",
+        ],
+        text=[
+            "实验页面 index.html 有 6 个区域：area1（inline，nonce=111-111-111）、"
+            "area2（inline，nonce=222-222-222）、area3（inline，无 nonce）、"
+            "area4（src=self）、area5（src=www.example60.com）、area6（src=www.example70.com），"
+            "另外还有一个用 onclick 内联事件处理器写法的按钮。脚本执行成功则把对应区域从 Failed 改成 OK。",
+            "三个站点的 CSP 策略如下：32a **不设置**任何 CSP；32b 由 Apache 添加 "
+            "`default-src 'self'; script-src 'self' *.example70.com`；"
+            "32c 由 phpindex.php 在响应头里添加 "
+            "`default-src 'self'; script-src 'self' 'nonce-111-111-111' *.example70.com`。",
+        ],
+        figs=[("csp-01-32a-nocsp.png", "图 7  32a 没有 CSP：六个区域全部改为 OK（脚本全部执行）"),
+              ("csp-02-32b-before.png", "图 8  32b 的 CSP 只放行 self 与 example70：area4、area6 为 OK"),
+              ("csp-03-32c-before.png", "图 9  32c 放行 nonce-111-111-111 与 example70：area1、area4、area6 为 OK")],
+    ),
+    dict(
+        title="任务 7 续：实验观察与配置修改",
+        cmd=[
+            "# 问题 3：修改 32b 的 Apache 配置，使 area5、area6 都显示 OK",
+            "script-src 'self' *.example60.com *.example70.com",
+            "# 问题 4：修改 32c 的 phpindex.php，使 area1、2、4、5、6 都显示 OK",
+            "script-src 'self' 'nonce-111-111-111' 'nonce-222-222-222' *.example60.com *.example70.com",
+        ],
+        text=[
+            "**问题 1 的观察与解释**：32a 无 CSP，六个区域的脚本全部执行，全部显示 OK；"
+            "32b 的 script-src 只允许 'self' 与 *.example70.com，因此 area1/2/3（内联脚本，无 nonce 规则）"
+            "被拦，area4（self）与 area6（example70）通过，area5（example60）被拦；"
+            "32c 额外允许了 nonce-111-111-111，所以 area1 也通过、area2（nonce 是 222）与 area3（无 nonce）仍被拦。",
+            "这一结论除截图外，还可由服务器访问日志佐证：访问 32a 时 Apache 依次收到 "
+            "script_area4.js、script_area5.js、script_area6.js 三个请求；访问 32b/32c 时"
+            "**只有 area4 与 area6 的请求，没有 area5**——被 CSP 拦下的脚本浏览器根本不会去取。",
+            "**问题 2 的观察与解释**：三个站点的按钮都点击过。32a 会弹出 "
+            "JS Code executed! 对话框；32b 与 32c **都不弹窗**。原因是按钮用的是 "
+            "onclick 内联事件处理器，等同于内联脚本，需要 CSP 里有 'unsafe-inline'"
+            "（或 'unsafe-hashes'）才允许；两个站点的策略都没有授权，因此处理器被拒绝执行。"
+            "这也说明 CSP 不只管 <script> 标签，内联事件属性同样受限。",
+            "**问题 3**：把 32b 的 script-src 改为 `'self' *.example60.com *.example70.com` 后，"
+            "area5 与 area6 都显示 OK（截图 10）。同时访问日志里重新出现了 "
+            "GET /script_area5.js，证明该外部脚本已被放行。",
+            "**问题 4**：把 32c 的 PHP 改为 `script-src 'self' 'nonce-111-111-111' "
+            "'nonce-222-222-222' *.example60.com *.example70.com` 后，area1（nonce 111）、"
+            "area2（nonce 222）、area4（self）、area5 与 area6 都显示 OK（截图 11）。"
+            "注意 area3 仍然是 Failed，而且**不应该**去放行它——要让它通过只能加 'unsafe-inline'，"
+            "但那样所有内联脚本（包括攻击者注入的）都会被允许，CSP 对内联脚本的防护就形同虚设。",
+            "**问题 5：CSP 为什么能防 XSS**：XSS 的本质是「把不可信的用户数据当成代码执行」，"
+            "而绝大多数注入都是内联脚本形式。CSP 让服务器在响应头里声明「哪些来源的脚本可信」："
+            "'self' 只允许同源的外部脚本文件，域名白名单只允许可信站点，"
+            "nonce-xxx 只允许带本次响应随机生成的一次性口令的内联脚本——这个口令每次请求都变，"
+            "攻击者预置在资料里的 <script> 不可能猜到，因此必然被拒绝。"
+            "这样一来，HTML 里的数据即使被注入，浏览器也不会把它当代码执行，"
+            "从而从根本上（而不是靠过滤字符）阻断了 XSS。这也是 CSP 被称为"
+            "「代码与数据分离」机制的原因。",
+        ],
+        figs=[("csp-04-32b-after.png", "图 10  修改 32b 配置后 area5、area6 均为 OK"),
+              ("csp-05-32c-after.png", "图 11  修改 32c 的 PHP 后 area1/2/4/5/6 均为 OK")],
+    ),
 ]
 
 GAINS = [
@@ -155,6 +224,9 @@ GAINS = [
     "Samy 蠕虫 20 小时感染百万用户，正是这一机制。",
     "认识到防御手段：输出编码/HTML 过滤（htmlawed）、Cookie 设为 HttpOnly、"
     "内容安全策略（CSP）限制内联脚本与外部脚本来源。",
+    "通过任务 7 亲手配置并修改 CSP 策略，理解了 script-src 中 'self'、域名白名单与 nonce "
+    "三者的作用范围，并用 Apache 访问日志验证了「被 CSP 拦下的外部脚本浏览器根本不会请求」，"
+    "这比只看页面显示更有说服力。",
 ]
 
 PROBLEMS = [

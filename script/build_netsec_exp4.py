@@ -206,6 +206,37 @@ TASKS = [
         ],
         figs=[("10-task5-lb.png", "图 10  nth 轮询负载均衡规则与三台后端收包统计")],
     ),
+    dict(
+        title="任务 5 续：random 模式负载均衡与 conntrack 的影响",
+        cmd=[
+            "iptables -t nat -A PREROUTING -p udp --dport 8080 -m statistic --mode random "
+            "--probability 0.33 -j DNAT --to-destination 192.168.60.5:8080",
+            "iptables -t nat -A PREROUTING -p udp --dport 8080 -m statistic --mode random "
+            "--probability 0.50 -j DNAT --to-destination 192.168.60.6:8080",
+            "iptables -t nat -A PREROUTING -p udp --dport 8080 -m statistic --mode random "
+            "--probability 1.00 -j DNAT --to-destination 192.168.60.7:8080",
+        ],
+        text=[
+            "random 模式按概率匹配。因为三条规则是顺序求值的，概率必须**递增**才能均分："
+            "第一条 0.33 命中 33%，第二条 0.50 只在第一条没命中时求值（0.67 × 0.5 ≈ 33.5%），"
+            "第三条 1.00 兜住剩下的约 33%。若三条都写 1/3，第二条和第三条的实际命中率会偏离。",
+            "实测：从 hostA 向路由器 8080 端口发送 60 个 UDP 包（每个包使用独立的源端口）后，"
+            "三台后端分别收到 19、20、21 个（截图 11），非常接近均匀分布；"
+            "对比 nth 模式（每 3 个包轮询一次）的确定性分发，random 模式在大样本下同样能做到近似均分，"
+            "但单个包的去向不可预测。",
+            "实验过程中还观察到一个值得注意的现象：如果**用同一个 socket 连续发送 20 个包**"
+            "（源端口不变），20 个包会全部落到**同一台**后端（截图 12），分布变成 20/0/0。"
+            "原因不在 statistic，而在连接追踪：DNAT 会为这条 UDP 流创建 conntrack 条目，"
+            "后续具有相同五元组的包直接被 conntrack 判定为同一「连接」并沿用既有的 DNAT 结果，"
+            "不会重新经过 statistic 规则求值。",
+            "这说明 UDP 负载均衡的实际粒度是「流」而不是「包」：真实场景中客户端的源端口通常不同，"
+            "因此仍能分散到多台后端；但若某个客户端用固定源端口大量发包，"
+            "它会被整体固定在一台后端上——这既可能是希望的效果（会话保持），"
+            "也可能造成负载不均。需要时可用 conntrack -F 清理表项，或改用更高层的负载均衡器。",
+        ],
+        figs=[("11-task5-random-lb.png", "图 11  random 模式：60 个包按 19/20/21 分布到三台后端"),
+              ("12-task5-conntrack.png", "图 12  同一源端口的 20 个包全部落到同一后端（conntrack 复用）")],
+    ),
 ]
 
 GAINS = [

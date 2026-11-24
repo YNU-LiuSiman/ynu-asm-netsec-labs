@@ -132,15 +132,16 @@ def fill_cover(doc):
 
 
 def fill_number_box(doc):
+    """模板里可能有多个「序号：」文本框（封面与各实验页），全部填上。"""
     for txbx in doc.element.body.iter(qn("w:txbxContent")):
         texts = txbx.findall(".//" + qn("w:t"))
         if not texts:
             continue
-        if "序号" in "".join(t.text or "" for t in texts):
+        joined = "".join(t.text or "" for t in texts)
+        if "序号" in joined:
             texts[0].text = "序号：%s" % SEQ
             for t in texts[1:]:
                 t.text = ""
-            return
 
 
 def fill_experiment_table(doc, table_index, lab_name):
@@ -342,3 +343,124 @@ def build_report(lab_key, lab_no, lab_name, table_index, theory, env_intro,
     doc.save(out)
     print("saved:", out, os.path.getsize(out), "bytes")
     return out
+
+# --------------------------------------------------------------------------- #
+# 五合一：把全部实验填进同一份模板
+# --------------------------------------------------------------------------- #
+CN_NUM = {1: "一", 2: "二", 3: "三", 4: "四", 5: "五"}
+
+
+def collect_all_anchors(doc):
+    """收集五个实验各自的锚点段落（段落对象引用在插入内容后依然有效）。"""
+    anchors = {}
+    cur = None
+    for p in doc.paragraphs:
+        t = p.text.strip()
+        for n in range(1, 6):
+            if t.startswith("实验%s实验报告" % CN_NUM[n]):
+                cur = n
+                anchors.setdefault(n, {})
+                break
+        if cur is None:
+            continue
+        a = anchors[cur]
+        if t == "实验相关理论知识介绍" and "theory" not in a:
+            a["theory"] = p
+        elif t.startswith("实验环境介绍") and "env" not in a:
+            a["env"] = p
+        elif t.startswith("Task 1") and "task1" not in a:
+            a["task1"] = p
+        elif t == "实验收获：" and "gain" not in a:
+            a["gain"] = p
+        elif t == "存在的问题：" and "prob" not in a:
+            a["prob"] = p
+    return anchors
+
+
+def clean_lab_placeholders(doc, a):
+    """删掉 Task 2..6、'……' 以及模板里的 '创建自己的学号用户' 提示行。"""
+    started = False
+    for p in list(doc.paragraphs):
+        t = p.text.strip()
+        if p._p is a["task1"]._p:
+            started = True
+            continue
+        if started:
+            if t.startswith("3实验总结"):
+                break
+            if (t.startswith("Task") and not t.startswith("Task 1")) or t == "……":
+                p._p.getparent().remove(p._p)
+        if t.startswith("创建自己的学号用户"):
+            p._p.getparent().remove(p._p)
+
+
+def fill_one_lab(doc, a, lab, body_tpl, head_tpl):
+    """按 lab 定义填充一个实验章节。"""
+    ins = Inserter(a["theory"], body_tpl, head_tpl)
+    for t in lab["theory"]:
+        ins.para(t)
+
+    ins = Inserter(a["env"], body_tpl, head_tpl)
+    for t in lab["env"]:
+        ins.para(t)
+
+    task1 = a["task1"]
+    first = True
+    prev = None
+    for task in lab["tasks"]:
+        if first:
+            task1.runs[0].text = task["title"]
+            force_font(task1.runs[0], size=12, bold=True)
+            for r in task1.runs[1:]:
+                r._element.getparent().remove(r._element)
+            task1.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            ins = Inserter(task1, body_tpl, head_tpl)
+            first = False
+        else:
+            ins = Inserter(prev, body_tpl, head_tpl)
+            ins.head(task["title"])
+        if task.get("cmd"):
+            ins.para("实验操作：", bold=True)
+            for c in task["cmd"]:
+                ins.cmd(c)
+        for t in task.get("text", []):
+            ins.para(t)
+        for fn, cap in task.get("figs", []):
+            ins.image(lab["shot_dir"], fn, cap)
+        prev = ins.cursor
+
+    ins = Inserter(a["gain"], body_tpl, head_tpl)
+    for t in lab["gains"]:
+        ins.para(t)
+    ins = Inserter(a["prob"], body_tpl, head_tpl)
+    for t in lab["probs"]:
+        ins.para(t)
+
+
+def build_all_report(labs, out_path):
+    """把 labs 中所有实验填入同一份模板，输出一份完整文档。"""
+    doc = Document(TPL)
+    fill_cover(doc)
+    fill_number_box(doc)
+    for lab in labs:
+        fill_experiment_table(doc, lab["table"], lab["name"])
+
+    anchors = collect_all_anchors(doc)
+    missing = [lab["no"] for lab in labs if lab["no"] not in anchors]
+    if missing:
+        raise RuntimeError("未找到实验锚点: %s" % missing)
+
+    body_tpl = anchors[labs[0]["no"]]["theory"]
+    head_tpl = anchors[labs[0]["no"]]["task1"]
+
+    for lab in labs:
+        a = anchors[lab["no"]]
+        clean_lab_placeholders(doc, a)
+
+    for lab in labs:
+        fill_one_lab(doc, anchors[lab["no"]], lab, body_tpl, head_tpl)
+
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    doc.save(out_path)
+    print("saved:", out_path, os.path.getsize(out_path), "bytes")
+    return out_path
