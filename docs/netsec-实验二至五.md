@@ -94,3 +94,30 @@
 2. xdotool 敲中文会掉字符、单引号会把 shell 挂住 → 终端命令一律 ASCII，payload 用 URL 编码变量。
 3. 所有 SEED 2.0 网络实验共用 10.9.0.0/24 网段，必须一个实验一个 `docker-compose down` 后再起下一个。
 4. 截图前先 `clear` 并控制输出行数（默认 21 行、缩小一档 25 行），网络类命令要留足 timeout 等待。
+
+## 截图重做（2026-11-24，按老师要求补 161 路径）
+
+老师明确要求：截图必须包含日期与目录路径，全部截图里都查不到学号后三位路径的按 60 分计。
+原来的截图提示符只有 `seed@VM:~`，看不到 161，因此整体重拍。
+
+- 提示符：`[$(date +%F)] \u@\h:\w\$ `，并 `PROMPT_DIRTRIM=0`。
+  SEED 虚拟机的 `/etc/bash.bashrc`/`.bashrc` 里设了 `PROMPT_DIRTRIM=1`，
+  目录一深（`~/161/exp4/Files/packet_filter`）就会被缩成 `~/.../packet_filter`，161 就丢了。
+  片段写在 `~/.prompt161`，由 `.bashrc` source；root 也装了一份（`sudo -s` 后的截图同样带路径）。
+- 每个实验都在 `~/161/expN` 下操作，`vmshot.Lab(cwd=...)` 一开终端就切目录并清屏，
+  避免画面里残留一个只有 `~` 的提示符。
+- 浏览器类截图（实验二）按老师建议「把操作窗口放在目录窗口上面」：终端窗口压到屏幕底部当「目录窗口」，
+  Firefox 占上面，底部终端条里始终有 `[日期] seed@VM:~/161/exp2$`，并顺带显示本步的 curl 证据。
+
+重拍脚本（都在 `script/` 下，可分阶段跑）：
+
+| 脚本 | 用途 |
+|------|------|
+| `run_netsec_exp1.py` | 实验一 18 张（Task 1~9） |
+| `run_netsec_exp3.py` | 实验三 9 张（含 prepared statement 改写与防护验证） |
+| `run_netsec_exp4.py` | 实验四 13 张（内核模块、iptables、限速、负载均衡、钩子对照） |
+| `run_netsec_exp5.py` | 实验五 17 张（TUN/TAP、UDP 隧道、断隧道、路由、站点间 VPN） |
+| `run_netsec_exp2.py` | 实验二 CSP 5 张（浏览器 + 终端条布局） |
+
+重拍后需要同步的数字：nth 负载均衡实测 20/13/9（18 个包未到达）；Task 6 中两张「同画面」
+截图的字节数是 106279（不是原来的 119070）。

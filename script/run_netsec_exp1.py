@@ -44,7 +44,7 @@ def setup_vm():
     s = SSH()
     s.run("mkdir -p /home/seed/161/exp1 /home/seed/161/exp2 /home/seed/161/exp3 "
           "/home/seed/161/exp4 /home/seed/161/exp5")
-    s.run("cd %s && cp /tmp/env_labsetup.zip . && unzip -oq env_labsetup.zip && cp Labsetup/*.c . && rm -f Labsetup/.cap_leak.c.swp" % EXP)
+    s.run("cd %s && cp /home/seed/161/exp1/env_labsetup.zip . && unzip -oq env_labsetup.zip && cp Labsetup/*.c . && rm -f Labsetup/.cap_leak.c.swp" % EXP)
     for name in EXTRA:
         s.put(os.path.join(SRC, name), "%s/%s" % (EXP, name))
     s.run("chmod +x %s/ls" % EXP)
@@ -53,7 +53,7 @@ def setup_vm():
 
 def phase_a():
     """Task 1 ~ Task 4：环境变量基础、fork 继承、execve、system()"""
-    lab = vmshot.Lab(maximize=True)
+    lab = vmshot.Lab(maximize=True, cwd=EXP)
     try:
         # 身份目录
         lab.run("clear")
@@ -120,7 +120,7 @@ def phase_a():
 
 def phase_b():
     """Task 5 ~ Task 6：Set-UID 程序的环境变量继承、PATH 劫持"""
-    lab = vmshot.Lab(maximize=True)
+    lab = vmshot.Lab(maximize=True, cwd=EXP)
     try:
         # Task 5：Set-UID 程序的环境变量
         lab.run("clear")
@@ -174,7 +174,7 @@ def phase_b():
 
 def phase_c():
     """Task 7 ~ Task 9：LD_PRELOAD、system 与 execve 对比、能力泄漏"""
-    lab = vmshot.Lab(maximize=True)
+    lab = vmshot.Lab(maximize=True, cwd=EXP)
     try:
         # Task 7：LD_PRELOAD
         lab.run("clear")

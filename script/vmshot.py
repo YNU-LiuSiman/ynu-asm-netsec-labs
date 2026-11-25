@@ -47,6 +47,13 @@ DISPLAY = os.environ.get("SEED_DISPLAY", ":0")
 XAUTH = os.environ.get("SEED_XAUTHORITY", "/run/user/1000/gdm/Xauthority")
 ENV = "DISPLAY=%s XAUTHORITY=%s" % (DISPLAY, XAUTH)
 
+# 提示符：日期（含年份）+ 完整路径。老师要求截图里必须能查到日期和含学号的路径，
+# /home/seed 会被 bash 缩成 ~，所以实验目录统一放在 ~/161/expN，提示符天然带 161。
+# PROMPT_DIRTRIM=0 是必须的：SEED 虚拟机的 .bashrc 里设了 PROMPT_DIRTRIM=1，
+# 目录一深（如 ~/161/exp4/Files/packet_filter）就会被缩成 ~/.../packet_filter，161 就没了。
+PROMPT_SNIPPET = ("PROMPT_DIRTRIM=0\n"
+                  "PS1='[$(date +%F)] \\u@\\h:\\w\\$ '\n")
+
 
 class Lab:
     # 终端可视行数（实测，1462x809 最大化窗口）：默认 21 行 x 77 列，
@@ -54,14 +61,24 @@ class Lab:
     # 不超过当前可视行数，否则命令行会被顶出画面。
     ROWS = {0: 21, 1: 25, 2: 30, 3: 35}
 
-    def __init__(self, fresh=True, maximize=True, zoom_out=0):
+    def __init__(self, fresh=True, maximize=True, zoom_out=0, cwd=None):
         self.s = SSH()
         self.png_dir = os.path.join(_ROOT, "screenshots")
         os.makedirs(self.png_dir, exist_ok=True)
         self._zoom = 0
         if fresh:
+            self.ensure_prompt()
             self.open_terminal(maximize=maximize, zoom_out=zoom_out)
             self._zoom = zoom_out
+            if cwd:
+                # 先把工作目录切进「带学号」的路径，再清屏，
+                # 这样画面里不会残留一个只有 ~ 的提示符（老师要求每张图都能查到 161）
+                self.goto(cwd)
+
+    def goto(self, path):
+        """切到指定目录并清屏，保证之后每一行提示符都带完整路径。"""
+        self.run("cd %s" % path, settle=0.6)
+        self.run("clear", settle=0.5)
 
     # ---------------- 基础执行 ----------------
     def vmsh(self, cmd, timeout=120):
@@ -72,6 +89,21 @@ class Lab:
         return self.vmsh("%s %s" % (ENV, cmd), timeout=timeout)
 
     # ---------------- 终端窗口 ----------------
+    def ensure_prompt(self):
+        """把「日期 + 完整路径」提示符装到 VM 的 ~/.bashrc（幂等）。"""
+        rc, out, err = self.vmsh("cat /home/seed/.prompt161 2>/dev/null")
+        if out.strip() != PROMPT_SNIPPET.strip():
+            self.vmsh("cat > /home/seed/.prompt161 <<'__P161__'\n%s__P161__"
+                      % PROMPT_SNIPPET, timeout=30)
+        rc, out, err = self.vmsh("grep -c prompt161 /home/seed/.bashrc || true")
+        if (out.strip() or "0") == "0":
+            self.vmsh("echo '[ -f ~/.prompt161 ] && . ~/.prompt161' >> /home/seed/.bashrc")
+        # root 也用同一套提示符：截图里会出现 `sudo -s` 之后的 root 提示符
+        self.vmsh("printf '%%s' %s | sudo tee /root/.prompt161 >/dev/null"
+                  % shlex.quote(PROMPT_SNIPPET))
+        self.vmsh("sudo grep -q prompt161 /root/.bashrc || "
+                  "sudo sh -c \"echo '[ -f ~/.prompt161 ] && . ~/.prompt161' >> /root/.bashrc\"")
+
     def _window_id(self):
         rc, out, err = self.env("xdotool search --class --onlyvisible gnome-terminal | tail -1")
         return out.strip() if rc == 0 else ""
