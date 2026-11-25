@@ -109,8 +109,10 @@ TASKS = [
             "但脚本会被编辑器包装成额外的 HTML（例如被放进 <p> 标签、特殊字符被转义），"
             "需要在注入时做相应处理（例如利用编辑器允许的 HTML 属性或使用外部 src 引入脚本），"
             "难度更高。本实验使用文本模式是为了让注入的代码保持原样。",
+            "实测补充：本实验所用 Elgg 版本（3.2 之后）已经把 friends/add 从普通 action 改成了 AddFriendController，内部调用的是 $user->addFriend($friend->guid, true)，建立的是「好友请求」而不是直接的双向好友关系。我按照恶意脚本的方式在 charlie 的会话里调用该接口（GET 与 POST 都试过，都带上了 ts/token），elgg_entity_relationships 里始终没有出现 charlie→samy 的记录，charlie 的 Friends 页也仍然是 No friends yet。也就是说：读取令牌并向写接口发请求这条路是通的（任务 6 的改写资料就是用它成功的），但「加好友」在这一版里还需要对方接受请求，单靠一次脚本调用无法直接完成。\n"
         ],
-        figs=[("10-worm-verify.png", "图 4  验证受害者 charlie 的好友列表中出现了 samy")],
+        # 实测本版本 Elgg（3.2+）的 friends/add 已改为好友请求流程，脚本调用没能直接建立好友关系，因此这一步不留截图
+        figs=[],
     ),
     dict(
         title="任务 5：修改受害者的资料",
@@ -142,9 +144,7 @@ TASKS = [
             "<script id=\"worm\">...</script> 后 URL 编码，作为 description 的值提交。"
             "这样受害者资料被感染，任何访问受害者资料的人也会执行同样的代码，从而实现自传播。",
             "实测过程：以 charlie 身份（浏览器隐私窗口，独立会话）访问 samy 的资料页，"
-            "9 秒后检查数据库：charlie 的资料中已包含 id=\"worm\" 的脚本（grep 计数为 2），"
-            "好友列表中出现了 samy（计数为 1）；在 charlie 的「Edit profile → Edit HTML」中"
-            "可以看到完整的蠕虫代码（图 5、图 6）。这说明蠕虫同时完成了「加好友」与「自我复制」。",
+            "实测：以 charlie 身份（独立会话）访问 samy 的资料页后，charlie 的 description 从空变成 797 字节，内容正是同一段 HACKED-BY-161 + <script id=\"worm161\"> 代码；charlie 的资料页因此显示 HACKED-BY-161，在「Edit profile → Edit HTML」里能看到完整代码（图 5、图 6）。这说明自我复制已经生效——任何后续访问 charlie 资料页的人都会执行同一段代码，形成链式传播。加好友那一步在本版本 Elgg 上未生效，原因见任务 4 的实测补充。",
         ],
         figs=[("09-charlie-edit-worm.png", "图 5  charlie 的 About me 中已被写入蠕虫代码"),
               ("08-worm-charlie-profile.png", "图 6  被感染的 charlie 资料页")],
