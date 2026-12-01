@@ -94,6 +94,24 @@ class Inserter:
         p.paragraph_format.left_indent = Cm(0.6)
         return p
 
+    def code(self, lines):
+        """插入一段等宽字体的代码清单（保持原有缩进与换行）。"""
+        for line in lines:
+            p = self.para(line if line.strip() else " ", bold=False, size=9, indent=False)
+            p.paragraph_format.left_indent = Cm(0.6)
+            p.paragraph_format.space_before = Pt(0)
+            p.paragraph_format.space_after = Pt(0)
+            p.paragraph_format.line_spacing = 1.0
+            for r in p.runs:
+                r.font.name = "Consolas"
+                rpr = r._element.get_or_add_rPr()
+                rfonts = rpr.find(qn("w:rFonts"))
+                if rfonts is None:
+                    rfonts = OxmlElement("w:rFonts")
+                    rpr.append(rfonts)
+                for attr in ("w:ascii", "w:hAnsi", "w:cs"):
+                    rfonts.set(qn(attr), "Consolas")
+
     def head(self, text):
         return self.para(text, bold=True, size=12, indent=False)
 
@@ -328,6 +346,11 @@ def build_report(lab_key, lab_no, lab_name, table_index, theory, env_intro,
                 ins.cmd(c)
         for t in task.get("text", []):
             ins.para(t)
+        if task.get("code"):
+            ins.para("关键代码：", bold=True)
+            ins.code(task["code"])
+            if task.get("code_note"):
+                ins.para(task["code_note"])
         for fn, cap in task.get("figs", []):
             ins.image(shot_dir, fn, cap)
         prev = ins.cursor
@@ -439,6 +462,11 @@ def fill_one_lab(doc, a, lab, body_tpl, head_tpl):
                 ins.cmd(c)
         for t in task.get("text", []):
             ins.para(_chapter_fig(lab["no"], t))
+        if task.get("code"):
+            ins.para("关键代码：", bold=True)
+            ins.code(task["code"])
+            if task.get("code_note"):
+                ins.para(task["code_note"])
         for fn, cap in task.get("figs", []):
             ins.image(lab["shot_dir"], fn, _chapter_fig(lab["no"], cap))
         prev = ins.cursor

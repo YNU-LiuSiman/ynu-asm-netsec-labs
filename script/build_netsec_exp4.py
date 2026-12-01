@@ -259,6 +259,11 @@ TASKS = [
     ),
 ]
 
+# 按 SEED 手册要求，把「关键代码段」挂到对应任务上（见 netsec_code.py）
+from netsec_code import attach as _attach_code  # noqa: E402
+_attach_code("exp4", TASKS)
+
+
 GAINS = [
     "理解了 Linux 包过滤的完整层次：内核 Netfilter 钩子 → iptables 表/链/规则 → 用户态命令，"
     "并亲手编写、加载、卸载了一个基于 netfilter 的 LKM 防火墙。",

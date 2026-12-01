@@ -211,6 +211,11 @@ TASKS = [
     ),
 ]
 
+# 按 SEED 手册要求，把「关键代码段」挂到对应任务上（见 netsec_code.py）
+from netsec_code import attach as _attach_code  # noqa: E402
+_attach_code("exp2", TASKS)
+
+
 GAINS = [
     "理解了存储型 XSS 的完整攻击链：注入 → 持久化 → 受害者浏览触发 → 窃取会话 / 冒充身份 / 自我传播，"
     "并亲手完成了 6 个任务。",

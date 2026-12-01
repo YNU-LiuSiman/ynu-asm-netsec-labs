@@ -128,6 +128,11 @@ TASKS = [
     ),
 ]
 
+# 按 SEED 手册要求，把「关键代码段」挂到对应任务上（见 netsec_code.py）
+from netsec_code import attach as _attach_code  # noqa: E402
+_attach_code("exp3", TASKS)
+
+
 GAINS = [
     "通过实际的 SELECT 与 UPDATE 注入，理解了「把用户输入当代码」会造成多严重的后果："
     "既能绕过认证，也能任意读取数据、修改他人工资、改写他人密码从而接管账号。",

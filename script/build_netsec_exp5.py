@@ -233,6 +233,11 @@ TASKS = [
     ),
 ]
 
+# 按 SEED 手册要求，把「关键代码段」挂到对应任务上（见 netsec_code.py）
+from netsec_code import attach as _attach_code  # noqa: E402
+_attach_code("exp5", TASKS)
+
+
 GAINS = [
     "理解了 VPN 的本质是「封装 + 路由」：把原始 IP 包整个装进外层协议的载荷里，"
     "再依靠两端的 TUN 接口与路由表把它送进/送出内网，而不是简单地「加密一条连接」。",

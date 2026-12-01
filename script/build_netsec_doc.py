@@ -104,6 +104,23 @@ class Inserter:
         p.paragraph_format.left_indent = Cm(0.6)
         return p
 
+    def code(self, lines):
+        """等宽字体的代码清单（保持缩进）。"""
+        for line in lines:
+            p = self.para(line if line.strip() else " ", bold=False, size=9, indent=False)
+            p.paragraph_format.left_indent = Cm(0.6)
+            p.paragraph_format.space_before = Pt(0)
+            p.paragraph_format.space_after = Pt(0)
+            for r in p.runs:
+                r.font.name = "Consolas"
+                rpr = r._element.get_or_add_rPr()
+                rfonts = rpr.find(qn("w:rFonts"))
+                if rfonts is None:
+                    rfonts = OxmlElement("w:rFonts")
+                    rpr.append(rfonts)
+                for attr in ("w:ascii", "w:hAnsi", "w:cs"):
+                    rfonts.set(qn(attr), "Consolas")
+
     def head(self, text):
         return self.para(text, bold=True, size=12, indent=False)
 
@@ -446,6 +463,11 @@ TASKS = [
     ),
 ]
 
+# 按 SEED 手册要求，把「关键代码段」挂到对应任务上（见 netsec_code.py）
+from netsec_code import attach as _attach_code  # noqa: E402
+_attach_code("exp1", TASKS)
+
+
 GAINS = [
     "通过本实验，完整走通了环境变量从「用户 shell → fork 子进程 → execve 新程序 → system 启动的 shell」"
     "的传递路径，并用对比实验确认了三者的差别：fork 自动复制、execve 必须显式传 environ、"
@@ -523,6 +545,11 @@ def build_body(doc):
             ins.cmd(c)
         for t in task["text"]:
             ins.para(t)
+        if task.get("code"):
+            ins.para("关键代码：", bold=True)
+            ins.code(task["code"])
+            if task.get("code_note"):
+                ins.para(task["code_note"])
         for fn, cap in task["figs"]:
             ins.image(fn, cap)
         prev = ins.cursor
