@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import copy
 import os
+import re
 
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -394,15 +395,27 @@ def clean_lab_placeholders(doc, a):
             p._p.getparent().remove(p._p)
 
 
+def _chapter_fig(no, s):
+    """把「图 N」改写成「图 <实验号>-N」，用于合并报告的章内图号。
+
+    只改「图 + 数字」这种引用，不动「截图 N」（正文里描述操作步骤的用例编号），
+    也不重复改写已经带章号的写法（图 2-5）。
+    """
+    if not s:
+        return s
+    return re.sub(r"图\s*(\d+)(?!\s*[-－]\s*\d)",
+                  lambda m: "图 %d-%s" % (no, m.group(1)), s)
+
+
 def fill_one_lab(doc, a, lab, body_tpl, head_tpl):
     """按 lab 定义填充一个实验章节。"""
     ins = Inserter(a["theory"], body_tpl, head_tpl)
     for t in lab["theory"]:
-        ins.para(t)
+        ins.para(_chapter_fig(lab["no"], t))
 
     ins = Inserter(a["env"], body_tpl, head_tpl)
     for t in lab["env"]:
-        ins.para(t)
+        ins.para(_chapter_fig(lab["no"], t))
 
     task1 = a["task1"]
     first = True
@@ -424,17 +437,17 @@ def fill_one_lab(doc, a, lab, body_tpl, head_tpl):
             for c in task["cmd"]:
                 ins.cmd(c)
         for t in task.get("text", []):
-            ins.para(t)
+            ins.para(_chapter_fig(lab["no"], t))
         for fn, cap in task.get("figs", []):
-            ins.image(lab["shot_dir"], fn, cap)
+            ins.image(lab["shot_dir"], fn, _chapter_fig(lab["no"], cap))
         prev = ins.cursor
 
     ins = Inserter(a["gain"], body_tpl, head_tpl)
     for t in lab["gains"]:
-        ins.para(t)
+        ins.para(_chapter_fig(lab["no"], t))
     ins = Inserter(a["prob"], body_tpl, head_tpl)
     for t in lab["probs"]:
-        ins.para(t)
+        ins.para(_chapter_fig(lab["no"], t))
 
 
 def build_all_report(labs, out_path):
