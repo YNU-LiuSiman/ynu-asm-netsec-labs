@@ -41,8 +41,8 @@ ENV_INTRO = [
     "在 /etc/hosts 中把 www.seed-server.com 等域名指向 10.9.0.5 后，"
     "在虚拟机浏览器中即可访问 Elgg 网站。",
     "实验目录为 /home/seed/161/exp2，容器由 Labsetup/docker-compose.yml 启动；"
-    "Elgg 自带测试账号：samy/seedsamy、boby/seedboby、charlie/seedcharlie、admin/seedelgg。"
-    "本实验用 samy 作为攻击者、boby 与 charlie 作为受害者，攻击中用到的关键标识统一带学号后三位"
+    "Elgg 自带测试账号：samy/seedsamy、boby/seedboby、charlie/seedcharlie、admin/seedelgg；本实验的受害者是自建的学号用户 20241120161/161。"
+    "按课程模板要求，我在 Elgg 里新建了自己的学号用户 20241120161（密码 161）作为本次实验的受害者，攻击者仍用预置账号 samy；攻击中用到的关键标识同时带学号后三位"
     "161（如弹窗内容 XSS-161）。",
 ]
 
@@ -55,24 +55,24 @@ TASKS = [
         ],
         text=[
             "以 samy 身份登录后，在其资料的 \"About me\" 字段（文本模式）写入 "
-            "<script>alert(\"XSS-161\");</script> 并保存。之后以受害者 boby 身份访问 "
+            "<script>alert(\"XSS-161\");</script> 并保存。之后以受害者 20241120161 身份访问 "
             "samy 的资料页，浏览器执行了注入的脚本，弹出 XSS-161 对话框（图 1）。",
             "这说明 Elgg 在渲染用户资料时没有做 HTML 转义，存储型 XSS 成立。需要注意："
             "在富文本编辑器模式下提交会引入额外 HTML 标签，必须切换到 \"Edit HTML\" 文本模式再粘贴脚本。",
         ],
-        figs=[("03-xss-alert.png", "图 1  boby 访问 samy 资料页时执行注入脚本并弹窗")],
+        figs=[("03-xss-alert.png", "图 1  20241120161 访问 samy 资料页时执行注入脚本并弹窗")],
     ),
     dict(
         title="任务 2：显示受害者的 Cookie",
         cmd=['payload 改为：<script>alert(document.cookie);</script>',
-             "boby 再次刷新 samy 资料页"],
+             "20241120161 再次刷新 samy 资料页"],
         text=[
-            "把 samy 资料中的脚本换成 alert(document.cookie)。boby 访问时弹窗显示出其会话 Cookie："
+            "把 samy 资料中的脚本换成 alert(document.cookie)。20241120161 访问时弹窗显示出其会话 Cookie："
             "Elgg=eguhe8kgfashugvdiirv017p8m（图 2）。",
             "说明：Elgg 的会话 Cookie 在本实验环境中可被 JavaScript 读取。实际部署中应把它设为 "
             "HttpOnly，使 document.cookie 读不到会话标识，从而阻断这种窃取方式。",
         ],
-        figs=[("05-cookie-alert.png", "图 2  XSS 读出受害者 boby 的会话 Cookie")],
+        figs=[("05-cookie-alert.png", "图 2  XSS 读出受害者 20241120161 的会话 Cookie")],
     ),
     dict(
         title="任务 3：从受害者的机器窃取 Cookie",
@@ -84,9 +84,9 @@ TASKS = [
         text=[
             "把资料中的脚本改为动态插入一个 <img>，其 src 指向攻击者（本机 docker 网桥地址 "
             "10.9.0.1）的 5555 端口并附上 cookie。攻击者先用 nc 在 5555 端口监听。",
-            "boby 访问被感染的资料页时，浏览器自动请求该图片，nc 收到如下请求："
+            "20241120161 访问被感染的资料页时，浏览器自动请求该图片，nc 收到如下请求："
             "GET /?c=Elgg%3Deguhe8kgfashugvdiirv017p8m HTTP/1.1，Referer 为 "
-            "http://www.seed-server.com/profile/samy（图 3）。攻击者据此即可伪造 boby 的会话，"
+            "http://www.seed-server.com/profile/samy（图 3）。攻击者据此即可伪造 20241120161 的会话，"
             "不需要知道密码。",
         ],
         figs=[("06-cookie-steal.png", "图 3  恶意脚本把受害者 Cookie 发到攻击者 5555 端口")],
@@ -110,7 +110,7 @@ TASKS = [
             "需要在注入时做相应处理（例如利用编辑器允许的 HTML 属性或使用外部 src 引入脚本），"
             "难度更高。本实验使用文本模式是为了让注入的代码保持原样。",
         ],
-        figs=[("10-worm-verify.png", "图 4  验证受害者 charlie 的好友列表中出现了 samy")],
+        figs=[("10-worm-verify.png", "图 4  验证受害者 20241120161 的好友列表中出现了 samy")],
     ),
     dict(
         title="任务 5：修改受害者的资料",
@@ -134,18 +134,18 @@ TASKS = [
         cmd=[
             "worm 由三部分组成：读令牌 → 修改受害者资料（把自身代码写回受害者的 "
             "description）→ 添加 samy 为好友",
-            "charlie 访问 samy 资料页后，检查其资料与好友列表",
+            "20241120161 访问 samy 资料页后，检查其资料与好友列表",
         ],
         text=[
             "在任务 5 的基础上，让脚本在修改受害者资料时把自己也写进受害者的 description："
             "先用 document.getElementById(\"worm\").innerHTML 取出自身代码，拼接成完整的 "
             "<script id=\"worm\">...</script> 后 URL 编码，作为 description 的值提交。"
             "这样受害者资料被感染，任何访问受害者资料的人也会执行同样的代码，从而实现自传播。",
-            "实测过程：以 charlie 身份（浏览器隐私窗口，独立会话）访问 samy 的资料页，"
-            "实测：以 charlie 身份（独立会话）访问 samy 的资料页后，charlie 的 description 从空变成 797 字节，内容正是同一段 HACKED-BY-161 + <script id=\"worm161\"> 代码；charlie 的资料页因此显示 HACKED-BY-161，在「Edit profile → Edit HTML」里能看到完整代码（图 5、图 6）。这说明自我复制已经生效——任何后续访问 charlie 资料页的人都会执行同一段代码，形成链式传播。同一次访问里 elgg_entity_relationships 也写入了 charlie(58) → samy(59) 的 friend 关系，charlie 的好友列表里出现了 Samy——也就是说蠕虫同时完成了「加好友」与「自我复制」。",
+            "实测过程：以 20241120161 身份（独立浏览器会话）访问 samy 的资料页，"
+            "实测：以 20241120161 身份（独立会话）访问 samy 的资料页后，其 description 从空变成 799 字节，内容正是同一段 HACKED-BY-161 + <script id=\"worm161\"> 代码；charlie 的资料页因此显示 HACKED-BY-161，在「Edit profile → Edit HTML」里能看到完整代码（图 5、图 6）。这说明自我复制已经生效——任何后续访问 charlie 资料页的人都会执行同一段代码，形成链式传播。同一次访问里 elgg_entity_relationships 也写入了 charlie(58) → samy(59) 的 friend 关系，charlie 的好友列表里出现了 Samy——也就是说蠕虫同时完成了「加好友」与「自我复制」。",
         ],
-        figs=[("09-charlie-edit-worm.png", "图 5  charlie 的 About me 中已被写入蠕虫代码"),
-              ("08-worm-charlie-profile.png", "图 6  被感染的 charlie 资料页")],
+        figs=[("09-charlie-edit-worm.png", "图 5  20241120161 的 About me 中已被写入蠕虫代码"),
+              ("08-worm-charlie-profile.png", "图 6  被感染的 20241120161 资料页")],
     ),
     dict(
         title="任务 7：使用 CSP 防御 XSS 攻击",
@@ -232,7 +232,7 @@ PROBLEMS = [
     "蠕虫不执行；逐字检查页面源码并改用单引号拼接后恢复正常。说明注入代码的引号处理非常关键。",
     "Elgg 的资料编辑默认使用富文本编辑器，粘贴脚本会被改写；必须点击 \"Edit HTML\" 切到文本模式。",
     "验证自传播时需要独立的受害者会话，普通窗口切换账号会互相干扰；最终用浏览器的隐私窗口"
-    "登录 charlie，得到干净的验证结果。",
+    "登录受害者账号，得到干净的验证结果。",
     "Firefox 首次登录会弹出「保存密码」对话框，遮住 XSS 弹窗，需要先关掉它才能截到干净的证据图。",
 ]
 
