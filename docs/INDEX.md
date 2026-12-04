@@ -5,6 +5,7 @@
 | 文档 | 内容 | 何时读 |
 |------|------|--------|
 | [交接文档.md](交接文档.md) | **总览**：目标、交付物、环境、重建流程、踩过的坑、自检方法、决策记录 | 接手时第一份 |
+| [汇编语言实验.docx](汇编语言实验.docx) | **新任务书与模板**：汇编课实验一～四（Windows 内联 / 调试逆向 / Linux ATT / ARM 内联） | 开展汇编常规实验时 |
 | [netsec-实验一.md](netsec-实验一.md) | 网络攻防实验一（环境变量与 Set-UID）的做法与数据 | 改实验一/查数据 |
 | [netsec-实验二至五.md](netsec-实验二至五.md) | 实验二~五（XSS / SQL 注入 / 防火墙 / VPN）做法、坑、学号用户、重拍记录 | 改实验二~五 |
 | [手册/README.md](手册/README.md) | SEED 官方中英文手册 PDF、Labsetup 包、与早期 txt 的一致性核对 | 查手册依据 |
@@ -30,7 +31,7 @@
 - 报告生成 Python：`D:\Users\LCY\anaconda3\python.exe`（有 python-docx / pypdf / PyMuPDF）
 - SSH/截图脚本 Python：`C:\Program Files\Python310\python.exe` + `$env:PYTHONPATH="tmp\pylibs"`（有 paramiko）
 - SEED 虚拟机：`ssh -p 2222 seed@127.0.0.1`（seed / dees）；图形会话 `DISPLAY=:0`，
-  `XAUTHORITY=/run/user/1000/gdm/Xauthority`；**当前关机，需先在 VirtualBox 启动**
+  `XAUTHORITY=/run/user/1000/gdm/Xauthority`；**2026-12-05 实测已开机且 `xdotool`/`gnome-screenshot` 截屏正常（1462×809）**
 - 学号身份：目录 `~/161/exp1..exp5`；账号 `20241120161`（密码 `161`）；报告命名 `02+30+20241120161.docx`
 - 手册来源：<https://seedsecuritylabs.org/Labs_20.04/>（英文）与 <http://seed.gitlink.net/Labs_20.04/>（中文）
 
@@ -41,8 +42,9 @@
 - 截图：网络攻防 68 张（被报告引用 67 张，`netsec1/01-identity.png` 未引用）；
 - 汇编课 Shellcode 报告（`输出/`）：29 页 / 19 图 / 12 表 / 2,592,321 字节，重建结果与交付物一致；
 - 两套报告的生成脚本在 Anaconda Python 3.14 下均可一条命令原样重建（详见交接文档第 4 节）；
+- 新增待办（2026-12-05）：`docs/汇编语言实验.docx`（汇编语言实验一～四任务书与报告模板），尚未开始实现；SEED 内已备好 `gcc`，尚缺 ARM 交叉编译/QEMU，实验一～二需 Windows Visual Studio。
 - 遗留：截图尺寸有两种（1088×624 与 1462×809），用户明确表示不重拍；
-  虚拟机当前关机（要重跑/重拍需先在 VirtualBox 开机）。
+  网络攻防容器状态未在本轮复查（重跑网络攻防前需自查 `docker ps -a`）。
 
 ## 变更记录
 
@@ -54,3 +56,4 @@
 | 2026-12-01 | 按模板补学号用户；合并版图号改章内编号；补 7 段关键代码 |
 | 2026-12-05 | 新增交接文档，更新本索引 |
 | 2026-12-05 | 重写交接文档（覆盖两门课）；实测重建可复现性并补自检基线与已知误报 |
+| 2026-12-05 | 登记新增的 `docs/汇编语言实验.docx`（4 个新实验）；实测 SEED VM 已开机且可遥控截屏 |
