@@ -9,8 +9,8 @@
 #include <string.h>
 
 int main(void) {
-    char name[64] = "liaochuanyuan";
-    char stuid[64] = "20241120161";
+    char name[64] = {0};
+    char stuid[64] = {0};
     char passwd[17] = {0};
 
     /* 四类字符表（大写、小写、数字、特殊符号） */
@@ -20,13 +20,13 @@ int main(void) {
     const char sym_tbl[]   = "!@#$%^&*?-_=+";              /* 13 */
 
     int name_len, id_len;
-    printf("请输入姓名拼音（默认 liaochuanyuan）: ");
+    printf("请输入姓名拼音: ");
     if (scanf_s("%63s", name, (unsigned)sizeof(name)) != 1) {
-        strcpy_s(name, sizeof(name), "liaochuanyuan");
+        return 1;
     }
-    printf("请输入学号（默认 20241120161）: ");
+    printf("请输入学号: ");
     if (scanf_s("%63s", stuid, (unsigned)sizeof(stuid)) != 1) {
-        strcpy_s(stuid, sizeof(stuid), "20241120161");
+        return 1;
     }
 
     name_len = (int)strlen(name);
