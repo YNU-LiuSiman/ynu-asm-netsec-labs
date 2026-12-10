@@ -15,7 +15,7 @@ OUT_DIR = os.path.join(ROOT, "task", "顺便完成无线网络空间安全的作
 SHOT_DIR = os.path.join(ROOT, "screenshots", "wireless")
 
 
-def style_run(run, font_zh="宋体", font_en="Times New Roman", size_pt=10.5, bold=False, color=None):
+def style_run(run, font_zh="宋体", font_en="Times New Roman", size_pt=10.5, bold=False, color=None, underline=False):
     run.font.name = font_en
     rPr = run._element.get_or_add_rPr()
     rFonts = rPr.find(qn("w:rFonts"))
@@ -25,24 +25,22 @@ def style_run(run, font_zh="宋体", font_en="Times New Roman", size_pt=10.5, bo
     rFonts.set(qn("w:eastAsia"), font_zh)
     run.font.size = Pt(size_pt)
     run.bold = bold
-    run.underline = False
+    run.underline = underline
     if color:
         run.font.color.rgb = RGBColor(*color)
 
 
 def fill_student_info(doc):
-    """在原模板第 3 段（index 2）的下划线空格处填入 学号 与 姓名，保持原格式不变。"""
+    """在原模板第 3 段（index 2）的下划线空格处填入 学号 与 姓名，保持原格式与下划线长度一致。"""
     p = doc.paragraphs[2]
     runs = p.runs
-    # 定位 "学号：" 和 "姓名：" 之后的第一个下划线空格 run
     for i, r in enumerate(runs):
         if "学号" in r.text:
             for j in range(i + 1, len(runs)):
                 if "姓名" in runs[j].text:
                     break
                 if runs[j].underline and runs[j].text.strip() == "":
-                    runs[j].text = " 20241120161 "
-                    # 清空同组后续多余下划线空格
+                    runs[j].text = " 20241120161  "
                     for k in range(j + 1, len(runs)):
                         if "姓名" in runs[k].text:
                             break
@@ -54,7 +52,7 @@ def fill_student_info(doc):
                 if "成绩" in runs[j].text:
                     break
                 if runs[j].underline and runs[j].text.strip() == "":
-                    runs[j].text = "  廖川缘   "
+                    runs[j].text = "   廖川缘    "
                     for k in range(j + 1, len(runs)):
                         if "成绩" in runs[k].text:
                             break
@@ -64,13 +62,11 @@ def fill_student_info(doc):
 
 
 def fill_term_line(p, answer):
-    """保留 '1）名词：' 前缀，清除后续带下划线的空白空格 run，直接填入清晰正文解答。"""
-    # 找到冒号所在 run 的位置
+    """保留 '1）名词：' 前缀及原本的填空下划线样式，直接将解答填在横线上。"""
     colon_idx = None
     for i, r in enumerate(p.runs):
         if "：" in r.text or ":" in r.text:
             colon_idx = i
-            # 若冒号后同一 run 带空格，截断空格
             pos = max(r.text.rfind("："), r.text.rfind(":"))
             r.text = r.text[: pos + 1]
             r.underline = False
@@ -86,8 +82,8 @@ def fill_term_line(p, answer):
     p.paragraph_format.space_before = Pt(2)
     p.paragraph_format.space_after = Pt(3)
     p.paragraph_format.line_spacing = 1.25
-    ans_run = p.add_run(answer)
-    style_run(ans_run, size_pt=10.5)
+    ans_run = p.add_run(" " + answer + " ")
+    style_run(ans_run, size_pt=10.5, underline=True)
 
 
 def clear_para(p):
@@ -100,10 +96,11 @@ def write_answer_blocks(doc, orig_paras, target_idx, blocks, insert_before_idx=N
     """
     将 blocks（列表，每项为 ('text', str) / ('item', prefix, body) / ('code', str) / ('fig', rel_path, caption)）
     写入原文档的空白占位段落 orig_paras[target_idx]；多余块依次插在 orig_paras[insert_before_idx] 之前（或文档末尾）。
-    全程不使用任何表格。
+    若原占位段落带有下划线横线，则自动保留下划线格式。全程不使用任何表格。
     """
     anchor = orig_paras[insert_before_idx] if insert_before_idx is not None else None
     first_para = orig_paras[target_idx]
+    preserve_ul = any(r.underline for r in first_para.runs)
     clear_para(first_para)
 
     def populate_para(p, item):
@@ -116,7 +113,7 @@ def write_answer_blocks(doc, orig_paras, target_idx, blocks, insert_before_idx=N
             p.paragraph_format.space_after = Pt(3)
             p.paragraph_format.line_spacing = 1.25
             r = p.add_run(item[1])
-            style_run(r, size_pt=10.5)
+            style_run(r, size_pt=10.5, underline=preserve_ul)
         elif kind == "item":
             prefix, body = item[1], item[2]
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
@@ -126,9 +123,9 @@ def write_answer_blocks(doc, orig_paras, target_idx, blocks, insert_before_idx=N
             p.paragraph_format.space_after = Pt(2)
             p.paragraph_format.line_spacing = 1.25
             r0 = p.add_run(prefix)
-            style_run(r0, size_pt=10.5, bold=True)
+            style_run(r0, size_pt=10.5, bold=True, underline=preserve_ul)
             r1 = p.add_run(body)
-            style_run(r1, size_pt=10.5)
+            style_run(r1, size_pt=10.5, underline=preserve_ul)
         elif kind == "code":
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
             p.paragraph_format.first_line_indent = Cm(0)
