@@ -61,8 +61,33 @@ def fill_student_info(doc):
                     break
 
 
+def apply_question_spacing(orig_paras):
+    """拉开题目与题目、小节与小节之间的间距，避免全文挤在一起。"""
+    for idx, p in enumerate(orig_paras):
+        txt = p.text.strip()
+        is_num = p._p.pPr is not None and p._p.pPr.numPr is not None
+        if txt.startswith("二、实验内容"):
+            p.paragraph_format.space_before = Pt(10)
+            p.paragraph_format.space_after = Pt(4)
+            p.paragraph_format.keep_with_next = True
+        elif txt.startswith("三.") or txt.startswith("三、"):
+            p.paragraph_format.space_before = Pt(18)
+            p.paragraph_format.space_after = Pt(6)
+            p.paragraph_format.keep_with_next = True
+        elif is_num:
+            # 第一道题距“二、实验内容”或“三. 思考题”近一些，其余每道题与上一题答案明显隔开
+            prev_txt = orig_paras[idx - 1].text.strip() if idx > 0 else ""
+            if prev_txt.startswith("二、") or prev_txt.startswith("三"):
+                p.paragraph_format.space_before = Pt(8)
+            else:
+                p.paragraph_format.space_before = Pt(16)
+            p.paragraph_format.space_after = Pt(5)
+            p.paragraph_format.keep_with_next = True
+            p.paragraph_format.keep_together = True
+
+
 def fill_term_line(p, answer):
-    """保留 '1）名词：' 前缀及原本的填空下划线样式，直接将解答填在横线上。"""
+    """保留 '1）名词：' 前缀及原本的填空下划线样式，直接将解答填在横线上，并留出子题间距。"""
     colon_idx = None
     for i, r in enumerate(p.runs):
         if "：" in r.text or ":" in r.text:
@@ -79,8 +104,8 @@ def fill_term_line(p, answer):
         for r in p.runs:
             r.text = ""
             r.underline = False
-    p.paragraph_format.space_before = Pt(2)
-    p.paragraph_format.space_after = Pt(3)
+    p.paragraph_format.space_before = Pt(5)
+    p.paragraph_format.space_after = Pt(5)
     p.paragraph_format.line_spacing = 1.25
     ans_run = p.add_run(" " + answer + " ")
     style_run(ans_run, size_pt=10.5, underline=True)
@@ -309,6 +334,7 @@ def build_exp1():
     )
 
     out_path = os.path.join(OUT_DIR, "实验1_无线基础设备的了解与认知_20241120161_廖川缘.docx")
+    apply_question_spacing(orig_paras)
     doc.save(out_path)
     print("Saved:", out_path)
 
@@ -426,6 +452,7 @@ def build_exp2():
     )
 
     out_path = os.path.join(OUT_DIR, "实验2_无线攻击与协议安全分析_20241120161_廖川缘.docx")
+    apply_question_spacing(orig_paras)
     doc.save(out_path)
     print("Saved:", out_path)
 
@@ -524,6 +551,7 @@ def build_exp3():
     )
 
     out_path = os.path.join(OUT_DIR, "实验3_无线安全工具与IDS防御实践_20241120161_廖川缘.docx")
+    apply_question_spacing(orig_paras)
     doc.save(out_path)
     print("Saved:", out_path)
 
@@ -638,6 +666,7 @@ def build_exp4():
     )
 
     out_path = os.path.join(OUT_DIR, "实验4_WPA_WPA2与WPA3协议分析_20241120161_廖川缘.docx")
+    apply_question_spacing(orig_paras)
     doc.save(out_path)
     print("Saved:", out_path)
 
