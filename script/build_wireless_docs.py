@@ -197,10 +197,13 @@ def build_exp1():
         orig_paras,
         10,
         [
-            ("text", "常见无线局域网（WLAN）基础设备主要包括无线路由器、无线接入点（AP）、无线网卡、无线网桥和无线控制器（AC）。由于实体无线路由器当前未在身边，本实验在 SEED Ubuntu 20.04 虚拟机中加载 Linux 内核标准 802.11 射频仿真驱动 mac80211_hwsim，虚拟出具备完整物理层与 MAC 层协议栈的无线网卡 wlan0（AP 模式，由 hostapd 驱动）与 wlan1（STA 模式，隔离至网络命名空间 sta1，由 wpa_supplicant 驱动），并利用监控接口 hwsim0 捕获空口 802.11 帧。"),
+            ("text", "常见无线局域网（WLAN）基础设备主要包括无线路由器、无线接入点（AP）、无线网卡、无线网桥和无线控制器（AC）。针对无线网卡环节，本实验接入了一块实体外置 USB 3.0 双频无线网卡——联发科 MediaTek MT7612U（VID/PID：0e8d:7612，物理 MAC 地址 90:de:80:de:fd:89，802.11a/b/g/n/ac 双频，支持 2.4 GHz 与 5 GHz 频段）。在 Windows 宿主机下其识别为 WLAN 2（驱动 netr28ux.inf）；通过 VirtualBox USB 3.0（xHCI）透传进实验环境后，Linux 内核原生加载 mt76x2u 开源驱动并下发固件（0.0.00-b1），生成物理接口 wlan0，发射功率 19.00 dBm，如图 1-1 所示。"),
+            ("fig", "exp1/00a-real-nic-driver.png", "图 1-1  实体外置无线网卡 MT7612U（0e8d:7612）USB 识别与 mt76x2u 驱动参数截图"),
+            ("text", "使用 iw phy phy1 info 进一步核查该外置无线网卡的底层射频硬件能力，如图 1-2 所示：其支持 IBSS、managed、AP、AP/VLAN、monitor（监听）、mesh point 等全部 8 种接口模式，支持 WEP40/104、TKIP、CCMP-128/256、GCMP-128/256 与 CMAC（802.11w 管理帧保护）加密套件，并同时工作在 Band 1（2.4 GHz 1～13 信道）与 Band 2（5 GHz 36～165 信道），非常适合开展无线组网与协议捕获实验。"),
+            ("fig", "exp1/00b-real-nic-capabilities.png", "图 1-2  实体外置无线网卡 MT7612U 支持模式、加密套件与双频信道能力截图"),
             ("item", "（1）无线路由器（Wireless Router）：", "集路由转发、NAT 地址转换、DHCP 服务、基础防火墙与无线 AP 功能于一体，通常配备 2.4 GHz / 5 GHz 全向天线，支持 Web 管理界面配置 SSID、信道、加密模式与访客网络，广泛用于家庭及小型办公场景。"),
             ("item", "（2）无线接入点（AP）：", "用于实现有线以太网与无线 802.11 信号之间的二层桥接，分胖 AP（独立配置管理）和瘦 AP（Fit AP，由 AC 集中下发配置），适用于校园、企业园区的大规模覆盖与漫游。"),
-            ("item", "（3）无线网卡（Wireless NIC）：", "为终端主机提供无线信号收发能力，常见接口包括 PCIe、M.2 和 USB；支持 Managed（客户端）、Master（AP）、Monitor（监听）和 Ad-Hoc 等工作模式。在 Linux 环境下通过 nl80211/cfg80211 内核框架配置驱动参数，本实验通过 mac80211_hwsim 虚拟网卡完整演示了网卡模式切换、关联与空口抓包过程。"),
+            ("item", "（3）无线网卡（Wireless NIC）：", "为终端主机提供无线信号收发能力，常见接口包括 PCIe、M.2 和 USB；支持 Managed（客户端）、Master（AP）、Monitor（监听）和 Ad-Hoc 等工作模式。在 Linux 环境下通过 nl80211/cfg80211 内核框架配置驱动参数，本次实验结合真实 MT7612U 外置网卡与内核 mac80211_hwsim 虚拟双卡环境协同完成验证。"),
             ("item", "（4）无线网桥与无线控制器（AC）：", "无线网桥常配合定向天线实现跨楼宇远距离点对点桥接；无线控制器（AC）则负责对园区内大量瘦 AP 进行统一认证、信道自动调优与负载均衡。"),
         ],
         insert_before_idx=11,
@@ -234,8 +237,8 @@ def build_exp1():
              "  IP   : 192.168.161.1/24      (2437 MHz, 802.11g) IP   : 192.168.161.10/24\n"
              "                         |\n"
              "             [监控接口 hwsim0] ---> tcpdump / Wireshark 802.11 抓包解析"),
-            ("text", "主要无线配置参数：工作模式为 Master（AP）/ Managed（STA），频段 2.4 GHz（hw_mode=g），中心信道 Channel 6（2437 MHz），Beacon 信标间隔 100 TU（102.4 ms），AP 网关 IP 192.168.161.1/24，STA 终端 IP 192.168.161.10/24。虚拟无线接口与命名空间隔离状态如图 1-1 所示。"),
-            ("fig", "exp1/01-wifi-interfaces.png", "图 1-1  mac80211_hwsim 虚拟无线接口与 sta1 网络命名空间配置截图"),
+            ("text", "主要无线配置参数：工作模式为 Master（AP）/ Managed（STA），频段 2.4 GHz（hw_mode=g），中心信道 Channel 6（2437 MHz），Beacon 信标间隔 100 TU（102.4 ms），AP 网关 IP 192.168.161.1/24，STA 终端 IP 192.168.161.10/24。虚拟无线接口与命名空间隔离状态如图 1-3 所示。"),
+            ("fig", "exp1/01-wifi-interfaces.png", "图 1-3  mac80211_hwsim 虚拟无线接口与 sta1 网络命名空间配置截图"),
         ],
         insert_before_idx=22,
     )
@@ -249,8 +252,8 @@ def build_exp1():
             ("item", "步骤一（加载无线驱动并隔离客户端接口）：", "执行 sudo modprobe mac80211_hwsim radios=3 创建 3 块虚拟无线网卡；使用 nmcli 将 wlan0/wlan1 设为非托管状态防止后台自动配置冲突；创建网络命名空间 sta1，并将 wlan1 所属物理射频 phy1 移入 sta1（iw phy phy1 set netns name sta1），构建物理隔离的无线客户端环境。"),
             ("item", "步骤二（配置并启动无线 AP）：", "编写 hostapd_exp1.conf，指定 interface=wlan0、driver=nl80211、ssid=YNU-161-Lab1、hw_mode=g、channel=6、beacon_int=100、auth_algs=1；启动 hostapd 使 wlan0 进入 AP 状态并广播信标，随后配置 IP 192.168.161.1/24 并拉起接口。"),
             ("item", "步骤三（配置 STA 关联认证）：", "编写 wpa_supplicant 配置文件指定目标 SSID 为 YNU-161-Lab1（key_mgmt=NONE），在命名空间 sta1 内运行 wpa_supplicant -B -i wlan1 完成扫描、认证与关联，随后为 wlan1 配置同网段 IP 192.168.161.10/24。"),
-            ("item", "步骤四（链路状态与三层连通性验证）：", "执行 ip netns exec sta1 iw dev wlan1 link 确认终端已成功关联至 BSSID 02:00:00:00:00:00（SSID: YNU-161-Lab1，freq: 2437），再执行 ping -c 3 192.168.161.1 验证往返时延正常、0% 丢包，结果如图 1-2 所示。"),
-            ("fig", "exp1/02-ap-sta-setup.png", "图 1-2  hostapd AP 参数配置、STA 关联状态及 Ping 连通性验证截图"),
+            ("item", "步骤四（链路状态与三层连通性验证）：", "执行 ip netns exec sta1 iw dev wlan1 link 确认终端已成功关联至 BSSID 02:00:00:00:00:00（SSID: YNU-161-Lab1，freq: 2437），再执行 ping -c 3 192.168.161.1 验证往返时延正常、0% 丢包，结果如图 1-4 所示。"),
+            ("fig", "exp1/02-ap-sta-setup.png", "图 1-4  hostapd AP 参数配置、STA 关联状态及 Ping 连通性验证截图"),
         ],
         insert_before_idx=24,
     )
@@ -261,8 +264,11 @@ def build_exp1():
         orig_paras,
         25,
         [
-            ("text", "激活监控接口 hwsim0 后使用 tcpdump 抓包保存为 exp1_beacon.pcap，在 Wireshark 中输入显示过滤器 wlan.fc.type_subtype == 0x08 筛选管理帧中的 Beacon 信标帧（共捕获 70 帧，如图 1-3 所示）。展开 IEEE 802.11 wireless management 层可解析出核心字段：（1）Frame Control 表明 Type=Management、Subtype=Beacon，源地址与 BSSID 均为 02:00:00:00:00:00，目的地址为广播 ff:ff:ff:ff:ff:ff；（2）Fixed Parameters 包含 Timestamp、Beacon Interval（0.102400 s）以及 Capability Information（ESS 模式标志）；（3）Tagged Parameters 包含 SSID Parameter Set（YNU-161-Lab1）、Supported Rates 支持速率集以及 DS Parameter Set（Current Channel: 6）。"),
-            ("fig", "exp1/03-wireshark-beacon.png", "图 1-3  Wireshark 捕获 IEEE 802.11 Beacon 报文及字段解析截图"),
+            ("text", "首先使用外置实体无线网卡 MT7612U 通过 hostapd 在 2.4 GHz 信道 6 启动独立测试热点 YNU-161-RealAP，并基于同射频下的监听子接口 mon0 按本机 MAC（90:de:80:de:fd:89）定向过滤捕获物理空口发出的 Beacon 帧（如图 1-5 所示），再导入 Wireshark 进行字段剖析（如图 1-6 所示）。"),
+            ("fig", "exp1/00c-real-nic-ap-beacon.png", "图 1-5  实体网卡 MT7612U 启用 AP 模式（YNU-161-RealAP）并捕获自身 Beacon 帧"),
+            ("fig", "exp1/00d-real-wireshark-beacon.png", "图 1-6  Wireshark 展示实体网卡发出的真实 802.11 Beacon 帧与 Radiotap 信息"),
+            ("text", "同时在虚拟无线环境 hwsim0 中使用 tcpdump 抓包保存为 exp1_beacon.pcap，在 Wireshark 中输入显示过滤器 wlan.fc.type_subtype == 0x08 筛选管理帧中的 Beacon 信标帧（共捕获 70 帧，如图 1-7 所示）。展开 IEEE 802.11 wireless management 层可清晰解析出核心字段：（1）Frame Control 表明 Type=Management、Subtype=Beacon，源地址与 BSSID 均为 02:00:00:00:00:00（实体环境为 90:de:80:de:fd:89），目的地址为广播 ff:ff:ff:ff:ff:ff；（2）Fixed Parameters 包含 Timestamp、Beacon Interval（0.102400 s）以及 Capability Information（ESS 模式标志）；（3）Tagged Parameters 包含 SSID Parameter Set（YNU-161-Lab1 / YNU-161-RealAP）、Supported Rates 支持速率集以及 DS Parameter Set（Current Channel: 6）。"),
+            ("fig", "exp1/03-wireshark-beacon.png", "图 1-7  Wireshark 捕获虚拟环境 IEEE 802.11 Beacon 报文及字段对照截图"),
             ("text", "结合 Beacon 报文进行频率段与信道设置时应注意：（1）在 2.4 GHz 频段中仅有 1、6、11 为互不重叠信道，多 AP 部署务必错开选用 1/6/11，避免选用 2、3、4 等相邻重叠信道产生邻频干扰；（2）部署前应先扫描周边 Beacon 帧统计各信道占用与信号强度，选择空闲信道；（3）高密高带宽场景优先使用 5 GHz 频段以获得更多非重叠信道，并适当调节发射功率降低同频干扰。"),
         ],
         insert_before_idx=26,
@@ -483,7 +489,8 @@ def build_exp3():
         12,
         [
             ("text", "无线网卡常见工作模式主要有五种：（1）Managed（客户端模式）：普通终端默认模式，仅关联指定 AP 并接收发往本机 MAC 或广播/组播的数据帧；（2）Master（AP 模式）：使网卡充当无线接入点（如本实验 wlan0），广播 Beacon 帧并管理终端接入；（3）Ad-Hoc / IBSS（对等模式）：终端不经过 AP 直接点对点自组网通信；（4）Promiscuous（混杂模式）：关闭 MAC 地址过滤以接收同一已关联网段内的全部数据帧，但无法捕获未关联网络帧及 802.11 管理/控制帧；（5）Monitor（监听模式）：无线网卡专用模式，无需关联任何 AP 即可被动捕获当前信道上的全部原始 IEEE 802.11 管理帧、控制帧与数据帧（含 Radiotap 头及明文 IV 字段）。"),
-            ("text", "为保证 AirSnort（以及无线抓包分析工具）正常工作，必须保证无线网卡工作在 Monitor（监听）模式之下，才能在不加入目标 BSS 的前提下完整获取包含 IV 字段的原始 802.11 帧头。"),
+            ("text", "为保证 AirSnort（以及无线抓包分析工具）正常工作，必须保证无线网卡工作在 Monitor（监听）模式之下，才能在不加入目标 BSS 的前提下完整获取包含 IV 字段的原始 802.11 帧头。本实验使用外置实体无线网卡 MT7612U 实测了从 Managed 模式切换至 Monitor 模式（并指定信道 Ch.6 / 2437 MHz）再恢复为 Managed 模式的完整操作流程，如图 3-2 所示。"),
+            ("fig", "exp3/00-real-nic-monitor-mode.png", "图 3-2  实体外置无线网卡 MT7612U 切换 Monitor 监听模式与恢复 Managed 模式实测截图"),
         ],
         insert_before_idx=13,
     )
@@ -507,8 +514,8 @@ def build_exp3():
         [
             ("text", "在口令安全审计与强度测试中，常见字典生成工具（如 Crunch、CUPP、Hashcat 规则等）的生成模式可总结为四类：（1）字符集掩码穷举模式（按指定长度与字符集模板生成组合，如 8 位纯数字）；（2）社会工程学组合模式（围绕姓名拼音、学号、生日、手机号、机构简称拼接组合）；（3）词库变异规则模式（大小写转换、添加常见年份后缀或特殊符号、Leet 字符替换如 a->@、o->0）；（4）基于历史泄露口令统计的马尔可夫链/概率排序模式。"),
             ("text", "对应地，“高强度”密码应具备以下主要特征：（1）长度充足（建议 ≥12～16 位）；（2）字符集复杂（均匀混合大写字母、小写字母、数字及特殊符号）；（3）随机性强（不包含任何个人信息、常见词汇或键盘连续规律）；（4）独立不复用并定期轮换。"),
-            ("text", "为完成无线网络 IDS 实战，本实验在无线 AP 主机编写了自定义规则文件 ~/161/wireless/exp3/local_161.rules，对流经无线接口 wlan0 的 ICMP 探测与 HTTP 访问流量进行实时检测；随后运行 snort -A console -q -c local_161.rules -i wlan0，并从无线终端 sta1（192.168.161.10）向 AP（192.168.161.1）发起 ICMP Ping 探测。如图 3-2 所示，Snort 推理引擎成功匹配规则 sid:1000161，在控制台实时输出了 4 条精准告警日志。"),
-            ("fig", "exp3/01-snort-ids-rules.png", "图 3-2  自定义 Snort IDS 规则及无线 AP 接口实时告警验证截图"),
+            ("text", "为完成无线网络 IDS 实战，本实验在无线 AP 主机编写了自定义规则文件 ~/161/wireless/exp3/local_161.rules，对流经无线接口 wlan0 的 ICMP 探测与 HTTP 访问流量进行实时检测；随后运行 snort -A console -q -c local_161.rules -i wlan0，并从无线终端 sta1（192.168.161.10）向 AP（192.168.161.1）发起 ICMP Ping 探测。如图 3-3 所示，Snort 推理引擎成功匹配规则 sid:1000161，在控制台实时输出了 4 条精准告警日志。"),
+            ("fig", "exp3/01-snort-ids-rules.png", "图 3-3  自定义 Snort IDS 规则及无线 AP 接口实时告警验证截图"),
         ],
         insert_before_idx=17,
     )
