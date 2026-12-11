@@ -5,7 +5,7 @@ build_doc.py —— 生成《Shellcode 开发实验》Word 实验报告
 
 时间   : 2026-11-17
 原因   : 交付物为 Word 文档，需把实验过程、原始输出与真实截图排版成册。
-结果   : 输出 输出/Shellcode开发实验_实验报告.docx（当前含 Task 1，其余章节留待补充）。
+结果   : 输出 task/汇编语言/Shellcode开发实验_实验报告.docx（当前含 Task 1，其余章节留待补充）。
 
 运行环境
 --------
@@ -32,7 +32,7 @@ from docx.shared import Cm, Pt, RGBColor
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(_HERE)
 SHOTS = os.path.join(_ROOT, "screenshots")
-OUT_DIR = os.path.join(_ROOT, "输出")
+OUT_DIR = os.path.join(_ROOT, "task", "汇编语言")
 OUT_NAME = "Shellcode开发实验_实验报告.docx"
 
 BODY_FONT_CN = "宋体"

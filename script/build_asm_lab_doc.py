@@ -6,7 +6,7 @@ build_asm_lab_doc.py —— 《汇编语言实验》（实验一～四）Word �
 原因   : 以 docs/汇编语言实验.docx 为只读底稿，自动填入封面与 4 张实验登记表信息、
          各实验重要源码与分析、密码算法描述、x86/x64 反汇编逐行解析、全部真实截图与
          图注、各实验小结，输出排版规范的最终 Word 报告。
-结果   : 输出至 输出/《汇编语言实验》报告_20241120161_廖川缘.docx。
+结果   : 输出至 task/汇编语言/《汇编语言实验》报告_20241120161_廖川缘.docx。
 """
 import os
 import docx
@@ -17,7 +17,7 @@ from docx.shared import Cm, Pt, RGBColor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TMPL = os.path.join(ROOT, "docs", "汇编语言实验.docx")
-OUT_DOCX = os.path.join(ROOT, "输出", "《汇编语言实验》报告_20241120161_廖川缘.docx")
+OUT_DOCX = os.path.join(ROOT, "task", "汇编语言", "《汇编语言实验》报告_20241120161_廖川缘.docx")
 SRC_DIR = os.path.join(ROOT, "script", "asm_lab_sources")
 SHOT_DIR = os.path.join(ROOT, "screenshots", "asm_lab")
 

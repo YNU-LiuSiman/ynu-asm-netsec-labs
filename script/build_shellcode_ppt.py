@@ -3,7 +3,7 @@
 生成《汇编语言》期中作业汇报 PPT（16:9 宽屏，13 页）：
 - 整合全部精确裁剪的 SEED 2.0 实测截图 (screenshots/ppt_cropped/)
 - 整合 5 张 Excalidraw 手绘白板风格原理与对比思维图 (screenshots/ppt_excalidraw/)
-输出：输出/《汇编语言》期中汇报_Shellcode开发实验_廖川缘.pptx
+输出：task/汇编语言/《汇编语言》期中汇报_Shellcode开发实验_廖川缘.pptx
 """
 import os
 from PIL import Image
@@ -16,7 +16,7 @@ from pptx.enum.shapes import MSO_SHAPE
 ROOT = r"D:\WARE_HOUSE\desktop_file\云大学科\汇编语言\汇编期中作业和汇报"
 CROP_DIR = os.path.join(ROOT, "screenshots", "ppt_cropped")
 EXC_DIR = os.path.join(ROOT, "screenshots", "ppt_excalidraw")
-OUT_PPT = os.path.join(ROOT, "输出", "《汇编语言》期中汇报_Shellcode开发实验_廖川缘.pptx")
+OUT_PPT = os.path.join(ROOT, "task", "汇编语言", "《汇编语言》期中汇报_Shellcode开发实验_廖川缘.pptx")
 
 # 主题色板（深海蓝 + 清爽白板灰 + 语义强调色）
 C_NAVY = RGBColor(20, 48, 92)
