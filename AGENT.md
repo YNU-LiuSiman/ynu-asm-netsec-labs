@@ -110,3 +110,4 @@
 | 2026-11-17 | 完成 Task 1/2/3 全部实验；新增 `script/sources/` 四个自写 shellcode 源码、`script/run_task1~3.py`；Word 报告 29 页全部完成（含分析、结论、附录）；`build_doc.py` 为唯一排版入口 |
 | 2026-11-24 ~ 12-01 | 另接《网络攻击与防御实验》5 个实验：截图重拍（含学号 161 路径与日期）、合并版 + 5 分册、补 7 段关键代码；详见 `docs/交接文档.md` |
 | 2026-12-05 | 重写 `docs/交接文档.md`：覆盖两门课、实测重建可复现性（字节级一致）、自检基线、已知误报；`docs/INDEX.md` 同步 |
+| 2026-12-12 | 完成《信息安全学》Lazysysadmin 靶机实战验证（后台登录 → 插件 GetShell → www-data 反弹 shell → SSH 提权 root → proof）：报告 9→13 页、新增图 8~13 与第六部分；新增 `docs/pentest-实战验证.md`、`script/run_pentest_v3_gui_shots.py`，更新 `script/build_pentest_v2_doc.py` 与两份交接文档 |
